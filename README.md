@@ -12,6 +12,15 @@ For a full description of methodology and experimental results, please see the a
 
 ## Changelog
 
+*December 2026 (tested with TensorFlow 2.21 and Keras 3.12 on Linux):*
+- The 1D search space counts MACs and model size on the shapes of the Keras model it trains, whose convolutions are padded; the counts were too low before, most on short inputs.
+- The trainer builds its loss and metric with the model's own Keras, so the validation accuracy (or MAE) recorded in the Ray workers no longer accumulates over the whole run, and early stopping works.
+- A candidate whose evaluation fails gets the worst score, and the search continues.
+- Saved models get file names that do not collide, so parallel workers and resumed searches keep every model.
+- The model saver applies the error bound and its Pareto test to the validation error.
+- `select_by_seeds.py` chooses the final model over several training runs.
+- `search_state_processor.py` takes its mode and file from the command line again.
+
 *From arXiv v1:*
 - Correctly reported the number of MACs for the DS-CNN baseline for the Speech Commands dataset.
 - Fixed Speech Commands hyperparameters and updated found models.
@@ -55,6 +64,15 @@ pip install -r requirements.txt
 
 ## Three-step pipeline
 
+```mermaid
+flowchart LR
+    A["Config<br/>dataset, search space, bounds"] --> B["Step 1: search<br/>driver.py"]
+    B --> C["Optional: choice over seeds<br/>select_by_seeds.py"]
+    C --> D["Step 2: QAT fine-tuning<br/>train.py"]
+    D --> E["Step 3: INT8 TFLite<br/>test.py"]
+    E --> F["Microcontroller<br/>TF Lite Micro"]
+```
+
 ### Step 1 — Run the NAS search
 
 ```bash
@@ -79,6 +97,7 @@ knobs on the command line.
 | Name | Task | Search space |
 |---|---|---|
 | `imagenet` | ImageNet classification (1000 classes) | 2D CNN |
+| `mini_imagenet` | Mini-ImageNet classification (100 classes) | 2D CNN |
 | `wakeviz` | Wake-word visual binary classification | 2D CNN |
 | `har` | Human Activity Recognition | 1D CNN |
 | `sr` | Speech Commands keyword recognition | 1D CNN |
@@ -134,8 +153,19 @@ cp params.example.json params.json  # fill in your values
 python driver.py
 ```
 
-The search saves the best models (`.h5`) and a state checkpoint (`.pickle`) under
-`artifacts/<experiment_name>/`.
+The search saves a state checkpoint (`.pickle`) in the config's `checkpoint_dir`. With a
+`save_criteria` set in `ModelSaverConfig`, it also keeps the trained models (`.h5`) in
+`<checkpoint_dir>/models` and lists them in `metadatas.json`.
+
+A search trains every candidate once, and one training run depends on its random initialisation.
+To choose the final model more reliably, `select_by_seeds.py` trains the saved candidates with the
+lowest validation error again with several seeds and ranks them by their mean validation error
+(results in `selection.json` and `selection.csv`; test errors are recorded but not used):
+
+```bash
+python select_by_seeds.py -c har                          # 12 best candidates, seeds 0-4
+python select_by_seeds.py -c har --top 5 --seeds 0 1 2
+```
 
 ---
 
@@ -160,7 +190,8 @@ Edit the variables at the top of `train.py` before running:
 
 `train.py` loads the float32 model, wraps it with
 `tfmot.quantization.keras.quantize_model()` to insert fake-quantisation nodes, and
-fine-tunes it so weights and activations learn to be robust to INT8 rounding.
+fine-tunes it so weights and activations learn to be robust to INT8 rounding. It reads
+binary image-classification data from class folders; adapt the loading for other data.
 
 > **Tip:** To enable QAT directly during the NAS search (instead of only at fine-tuning
 > time), set `use_qat=True` in the `TrainingConfig` of your config file. This makes
@@ -174,6 +205,7 @@ fine-tunes it so weights and activations learn to be robust to INT8 rounding.
 python test.py
 ```
 
+Set the dataset paths and the image size at the top of `test.py` first.
 The script will interactively ask whether to:
 1. Evaluate the QAT `.h5` model directly, or
 2. Convert it to INT8 TFLite first and then evaluate.
@@ -277,7 +309,8 @@ Every field can also be overridden from the CLI without editing any config file.
 
 ## Notes on deploying found models
 
-μNAS does not save final weights of discovered models by default (it can be modified to do so).
+μNAS does not save final weights of discovered models by default; set `save_criteria` in
+`ModelSaverConfig` to keep them.
 Because aging evolution does not share weights across candidates, each model is trained from
 scratch, which encourages architectures that learn well independently.
 
