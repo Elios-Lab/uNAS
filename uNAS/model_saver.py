@@ -136,15 +136,17 @@ class ModelSaver:
             return False
         if self.mac_bound is not None and model_obj["macs"] > self.mac_bound:
             return False
-        if self.error_bound is not None and model_obj["test_error"] > self.error_bound:
+        # The error bound applies to the validation error, as in the search; the test error is only
+        # reported, so that test data never decides which models are kept
+        if self.error_bound is not None and model_obj["val_error"] > self.error_bound:
             return False
 
         return True
 
     def _pareto_dominates(self, obj : dict, candidateObj: dict):
-        if all(candidateObj[x] >= obj[x] for x in ['test_error', 'pmu', 'ms', 'macs']):
+        if all(candidateObj[x] >= obj[x] for x in ['val_error', 'pmu', 'ms', 'macs']):
             return False
-        better_in_at_least_one = any(candidateObj[x] < obj[x] for x in ['test_error', 'pmu', 'ms', 'macs'])
+        better_in_at_least_one = any(candidateObj[x] < obj[x] for x in ['val_error', 'pmu', 'ms', 'macs'])
         return better_in_at_least_one
 
     def _is_pareto_efficient(self, new_model_obj, models_list = None):
