@@ -202,15 +202,19 @@ class DWConv1D(OperatorDesc):
 
 
 class Pool1D(OperatorDesc):
-    def __init__(self, pool_size: int, type: str, name: str = None):
+    def __init__(self, pool_size: int, type: str, padding: str = "same", name: str = None):
+        assert padding in ["valid", "same"]
         super().__init__("pool1d" if name is None else name)
         self.pool_size = pool_size
         self.type = type
+        self.padding = padding
 
     def __call__(self, x: TensorDesc):
         super().__call__(x)
         assert len(x.shape) == 3
         batch_size, l, in_channels = x.shape
         assert self.pool_size <= l, f"Can't apply {self.pool_size} pooling to {x.shape}"
-        output_shape = (batch_size, ceil(l / self.pool_size), in_channels)
+        # "same" rounds the output length up, "valid" rounds it down (as Keras pooling layers do)
+        l_ = ceil(l / self.pool_size) if self.padding == "same" else l // self.pool_size
+        output_shape = (batch_size, l_, in_channels)
         return self._produce_output(shape=output_shape)

@@ -191,24 +191,26 @@ class Cnn1DArchitecture(Architecture):
             sparse_size = sum(channel_counts.numpy())
             return max(units, 1), sparse_size
 
+        # The shapes follow the Keras model built by to_keras_model: its convolutions pad
+        # ("same") and its pre-pooling layer does not ("valid"), so its length rounds down.
         def conv_layer(x, l):
             if l["has_prepool"] and x.shape[1] > 1:
                 pool_size = min(2, x.shape[1])
-                x = Pool1D(type="max", pool_size=pool_size)(x)
+                x = Pool1D(type="max", pool_size=pool_size, padding="valid")(x)
 
             kernel_size = 1 if l["type"] == "1x1Conv1D" else min(l["ker_size"], x.shape[1])
             stride = 1 if l["type"] == "1x1Conv1D" or not l["1x_stride"] else 2
             if l["type"] in ["Conv1D", "1x1Conv1D"]:
                 filters, sparse_kernel_length = process_pruned_weights(l)
                 x = Conv1D(filters=filters or l["filters"],
-                           kernel_size=kernel_size, stride=stride, padding="valid",
+                           kernel_size=kernel_size, stride=stride, padding="same",
                            batch_norm=l["has_bn"], activation="relu" if l["has_relu"] else None,
                            sparse_kernel_size=sparse_kernel_length)(x)
             else:
                 assert l["type"] == "DWConv1D"
                 _, sparse_kernel_length = process_pruned_weights(l)
                 x = DWConv1D(kernel_size=kernel_size, stride=stride,
-                             padding="valid", batch_norm=l["has_bn"],
+                             padding="same", batch_norm=l["has_bn"],
                              activation="relu" if l["has_relu"] else None,
                              sparse_kernel_size=sparse_kernel_length)(x)
             return x
