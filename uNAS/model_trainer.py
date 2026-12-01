@@ -1,6 +1,7 @@
 import logging
 from typing import Optional
 
+import keras
 import tensorflow as tf
 import tensorflow_model_optimization as tfmot
 
@@ -74,16 +75,21 @@ class ModelTrainer:
         if self.config.use_qat:
             model = tfmot.quantization.keras.quantize_model(model)
 
+        # Loss and metric come from the Keras package the model was built with. Importing
+        # tensorflow_model_optimization can turn tf.keras into the legacy Keras 2 package in the
+        # Ray workers, while the search spaces build Keras 3 models; a Keras 3 model never resets
+        # a Keras 2 metric, so the validation accuracy (or MAE) would accumulate over the whole run.
+        K = keras if type(model).__module__.split(".")[0] == "keras" else tf.keras
         if dataset.num_classes < 2:#Regression
-            loss = tf.keras.losses.MeanAbsoluteError() 
-            metric = tf.keras.metrics.MeanAbsoluteError(name="mae")
+            loss = K.losses.MeanAbsoluteError()
+            metric = K.metrics.MeanAbsoluteError(name="mae")
         else:
             if dataset.num_classes == 2:
-                loss = tf.keras.losses.BinaryCrossentropy(from_logits=True)
-                metric = tf.keras.metrics.BinaryAccuracy(name="accuracy")
+                loss = K.losses.BinaryCrossentropy(from_logits=True)
+                metric = K.metrics.BinaryAccuracy(name="accuracy")
             else:
-                loss = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
-                metric = tf.keras.metrics.SparseCategoricalAccuracy(name="accuracy")
+                loss = K.losses.SparseCategoricalCrossentropy(from_logits=True)
+                metric = K.metrics.SparseCategoricalAccuracy(name="accuracy")
         model.compile(optimizer=self.config.optimizer,
                       loss=loss, metrics=[metric])
 
