@@ -1,9 +1,9 @@
 import tensorflow as tf
 
-from uNAS.config import TrainingConfig, BayesOptConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
+from uNAS.config import TrainingConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
 from dataset.Z24_dataset import Z24_Dataset
 from uNAS.cnn1d import Cnn1DSearchSpace
-from uNAS.search_algorithms import AgingEvoSearch, BayesOpt
+from uNAS.search_algorithms import AgingEvoSearch
 
 def get_Z24_setup(classes=['01', '03', '04', '05', '06'], windows_length=512,
                   data_dir=None,
@@ -53,17 +53,6 @@ def get_Z24_config(classes=['01', '03', '04', '05', '06'], windows_length=512,
     )
 
 
-    '''
-    search_algorithm = BayesOpt
-
-    search_config = BayesOptConfig(
-        search_space= Cnn1DSearchSpace(),  # Cnn2DSearchSpace(), # MlpSearchSpace(),  #  
-        starting_points=10,
-        checkpoint_dir="artifacts/cnn_test_dummy_dataset_model_saver"
-    )
-    '''
-
-
     search_algorithm = AgingEvoSearch
 
     search_config = AgingEvoConfig(
@@ -75,7 +64,6 @@ def get_Z24_config(classes=['01', '03', '04', '05', '06'], windows_length=512,
 
     model_saver_config = ModelSaverConfig(
         save_criteria = "all"
-        #save_path = "artifacts/Z24_512smpl_11072024/model_saver"
     )
     
     return {

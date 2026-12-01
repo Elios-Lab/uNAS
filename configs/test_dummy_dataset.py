@@ -1,12 +1,9 @@
 import tensorflow as tf
 
-from uNAS.config import TrainingConfig, BayesOptConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
-from uNAS.dummy_datasets import Dummy1D
+from uNAS.config import TrainingConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
 from uNAS.dummy_datasets import Dummy2D
-from uNAS.mlp import MlpSearchSpace
-from uNAS.cnn1d import Cnn1DSearchSpace
 from uNAS.cnn2d import Cnn2DSearchSpace
-from uNAS.search_algorithms import AgingEvoSearch, BayesOpt
+from uNAS.search_algorithms import AgingEvoSearch
 
 
 def get_dummy_2D_setup(error_bound=0.4, peak_mem_bound=20_000,
@@ -38,17 +35,6 @@ def get_dummy_2D_config(error_bound=0.4, peak_mem_bound=20_000,
         mac_bound=mac_bound,
     )
 
-
-
-    '''
-    search_algorithm = BayesOpt
-
-    search_config = BayesOptConfig(
-        search_space= Cnn1DSearchSpace(),  # Cnn2DSearchSpace(), # MlpSearchSpace(),  #  
-        starting_points=10,
-        checkpoint_dir="artifacts/cnn_test_dummy_dataset_model_saver"
-    )
-    '''
 
 
     search_algorithm = AgingEvoSearch

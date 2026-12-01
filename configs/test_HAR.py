@@ -1,10 +1,9 @@
 import tensorflow as tf
-# from tensorflow.keras.callbacks import ReduceLROnPlateau
 
-from uNAS.config import TrainingConfig, BayesOptConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
+from uNAS.config import TrainingConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
 from dataset.HAR_dataset import HAR_Dataset
 from uNAS.cnn1d import Cnn1DSearchSpace
-from uNAS.search_algorithms import AgingEvoSearch, BayesOpt
+from uNAS.search_algorithms import AgingEvoSearch
 
 def get_HAR_setup(classes=[0,1,2,3,4,5,6,7,8,9,10,11],
                   error_bound=0.2, peak_mem_bound=5_000_000,
@@ -43,17 +42,6 @@ def get_HAR_config(classes=[0,1,2,3,4,5,6,7,8,9,10,11],
     )
 
 
-    '''
-    search_algorithm = BayesOpt
-
-    search_config = BayesOptConfig(
-        search_space= Cnn1DSearchSpace(),  # Cnn2DSearchSpace(), # MlpSearchSpace(),  #  
-        starting_points=10,
-        checkpoint_dir="artifacts/cnn_test_dummy_dataset_model_saver"
-    )
-    '''
-
-
     search_algorithm = AgingEvoSearch
 
     search_config = AgingEvoConfig(
@@ -65,7 +53,6 @@ def get_HAR_config(classes=[0,1,2,3,4,5,6,7,8,9,10,11],
 
     model_saver_config = ModelSaverConfig(
         save_criteria = "all"
-        #save_path = "artifacts/HAR_512smpl_11072024/model_saver"
     )
     
     return {

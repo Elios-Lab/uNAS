@@ -2,7 +2,7 @@ import numpy as np
 import tensorflow as tf
 import random
 
-from typing import Tuple, Optional
+from typing import Tuple
 from uNAS.dataset import Dataset
 
 

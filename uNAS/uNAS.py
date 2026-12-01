@@ -4,13 +4,11 @@
 
 import os
 import argparse
-import logging
 import numpy as np
 
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '1'
 import tensorflow as tf
 
-from pathlib import Path
 
 from uNAS.search_algorithms import BayesOpt
 

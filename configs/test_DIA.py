@@ -1,9 +1,9 @@
 import tensorflow as tf
 
-from uNAS.config import TrainingConfig, BayesOptConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
+from uNAS.config import TrainingConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
 from dataset.DIA_dataset import DIA_Dataset
 from uNAS.cnn1d import Cnn1DSearchSpace
-from uNAS.search_algorithms import AgingEvoSearch, BayesOpt
+from uNAS.search_algorithms import AgingEvoSearch
 
 def get_DIA_setup(classes=[0,1],
                   error_bound=0.2, peak_mem_bound=5_000_000,
@@ -27,8 +27,6 @@ def get_DIA_config(classes=[0,1],
         optimizer = lambda: tf.optimizers.Adam(learning_rate=0.0001),
         callbacks = lambda: [
                             tf.keras.callbacks.ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=25, verbose=1, min_lr=0.000001),  
-                            # tf.keras.callbacks.EarlyStopping(monitor='val_loss', patience=50, min_delta=0.5, verbose=1, restore_best_weights=True), 
-                            # tf.keras.callbacks.EarlyStopping(monitor='loss', patience=50, verbose=1, restore_best_weights=True), 
                             tf.keras.callbacks.EarlyStopping(monitor='val_accuracy', patience=20, min_delta=0.005, verbose=1, restore_best_weights=True), 
                             tf.keras.callbacks.TerminateOnNaN()
                             ],
@@ -42,17 +40,6 @@ def get_DIA_config(classes=[0,1],
         model_size_bound=model_size_bound,
         mac_bound=mac_bound,
     )
-
-
-    '''
-    search_algorithm = BayesOpt
-
-    search_config = BayesOptConfig(
-        search_space= Cnn1DSearchSpace(),  # Cnn2DSearchSpace(), # MlpSearchSpace(),  #  
-        starting_points=10,
-        checkpoint_dir="artifacts/cnn_test_dummy_dataset_model_saver"
-    )
-    '''
 
 
     search_algorithm = AgingEvoSearch

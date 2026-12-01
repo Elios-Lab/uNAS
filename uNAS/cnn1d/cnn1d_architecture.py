@@ -94,7 +94,7 @@ class Cnn1DArchitecture(Architecture):
         """
         from keras import Model
         from keras.layers import Conv1D, DepthwiseConv1D, BatchNormalization, \
-            ReLU, Dense, Input, Add, Flatten, MaxPool1D, AvgPool1D, ZeroPadding1D, Dropout, Reshape
+            ReLU, Dense, Input, Add, Flatten, MaxPool1D, AvgPool1D, ZeroPadding1D, Dropout
 
         if len(input_shape) != 2:
             raise ValueError(f"Input shape must be (timesteps, channels), got {input_shape}")

@@ -66,7 +66,6 @@ def plot_pareto_front(points, x_range=(0.0, 1.0), y_range=(0.0, 1e6), title=None
     ax.set_xticks(x_major_ticks, minor=False)
     ax.set_xlabel("Error rate")
     ax.set_ylabel("Resource usage (bytes)")
-    #ax.set_yscale("log")
     ax.set_title(title or "PMU, model size and MACs versus error rate")
     ax.xaxis.grid(True, which='both', linewidth=0.5, linestyle=":")
     ax.yaxis.grid(True, which='major', linewidth=0.5, linestyle=":")
@@ -82,10 +81,8 @@ def plot_pareto_front(points, x_range=(0.0, 1.0), y_range=(0.0, 1e6), title=None
              alpha=(0.1 + 0.25 * is_efficient))
     scatter(error, pmu, color=colors[1], label="Peak memory usage",
             alpha=(0.1 + 0.25 * is_efficient))
-    #plt.hlines(np.mean(pmu), x_min, x_max, color=colors[1])
     scatter(error, ms, color=colors[2], label="Model size",
             alpha=(0.1 + 0.25 * is_efficient))
-    #plt.hlines(np.mean(ms), x_min, x_max, color=colors[2])
     ax.legend(loc="upper right")
 
     for i, c in enumerate(colors[1:]):
@@ -293,33 +290,3 @@ def plot_latency_vs_mac(latency_file, take_n=1000, x_range=(0, 90), y_range=(0, 
 
 if __name__ == '__main__':
     main()
-    # plot_latency_vs_mac("artifacts/latency.csv", output_file="mcu_latency.pdf")
-    # plot_pareto_front("artifacts/cnn_mnist/no_ms_agingevosearch_state.pickle",
-    #                   x_range=(0.00, 0.04), y_range=(100, 3_000_000),
-    #                   title="μNAS on MNIST w/o model size constraint",
-    #                   output_file="mnist_no_ms.pdf")
-    # plot_pareto_front("artifacts/cnn_mnist/no_pmu_agingevosearch_state.pickle",
-    #                   x_range=(0.00, 0.04), y_range=(100, 3_000_000),
-    #                   title="μNAS on MNIST w/o mem. usage constraint",
-    #                   output_file="mnist_no_pmu.pdf")
-    # plot_pareto_front("artifacts/cnn_mnist/plain_final_agingevosearch_state.pickle",
-    #                   x_range=(0.00, 0.04), y_range=(100, 3_000_000),
-    #                   title="μNAS on MNIST w/ all constraints",
-    #                   output_file="mnist_all.pdf")
-    # multiple_pareto_fronts(
-    #     ["artifacts/cnn_mnist/plain_final_agingevosearch_state.pickle",
-    #      "artifacts/cnn_mnist/plain_final_bo_search_state.pickle",
-    #      "artifacts/cnn_mnist/new_struct_agingevosearch_state.pickle"],
-    #     ["Aging Evo. (AE)", "Bayes. Opt. (BO)", "AE + Pruning"],
-    #     x_range=(0.0, 0.1), y_range=(0, 8000), y_key=2,
-    #     title="Model size vs error rate Pareto fronts for MNIST",
-    #     output_file="pareto_mnist.pdf")
-    # multiple_pareto_fronts(
-    #     ["artifacts/cnn_chars74k/plain_final_agingevosearch_state.pickle",
-    #      "artifacts/cnn_chars74k/bo_plain_final_bo_search_state.pickle",
-    #      "artifacts/cnn_chars74k/struct_final_agingevosearch_state.pickle"],
-    #     ["Aging Evo. (AE)", "Bayes. Opt. (BO)", "AE + Pruning"],
-    #     x_range=(0.10, 0.50), y_range=(0, 30000), y_key=2,
-    #     title="Model size vs error rate Pareto fronts for Chars74K",
-    #     output_file="pareto_chars74k.pdf")
-    #

@@ -1,5 +1,5 @@
 import tensorflow as tf
-from uNAS.config import TrainingConfig, BayesOptConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
+from uNAS.config import TrainingConfig, BoundConfig, AgingEvoConfig, ModelSaverConfig
 from dataset import SpeechCommandsDataset
 from uNAS.cnn1d import Cnn1DSearchSpace
 from uNAS.search_algorithms import AgingEvoSearch

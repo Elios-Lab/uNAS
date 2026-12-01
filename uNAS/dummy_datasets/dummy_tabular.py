@@ -2,7 +2,6 @@ from typing import Tuple
 from uNAS.dataset import Dataset
 import tensorflow as tf
 import numpy as np
-import random
 
 class DummyTabular(Dataset):
     """

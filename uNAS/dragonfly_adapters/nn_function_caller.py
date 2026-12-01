@@ -6,7 +6,7 @@ from argparse import Namespace
 
 from dragonfly.exd.experiment_caller import CPFunctionCaller
 from dragonfly.exd.worker_manager import SyntheticWorkerManager
-from dragonfly.opt.gpb_acquisitions import maximise_acquisition, get_gp_sampler_for_parallel_strategy
+from dragonfly.opt.gpb_acquisitions import get_gp_sampler_for_parallel_strategy
 from dragonfly.utils.reporters import BasicReporter
 from uNAS.dragonfly_adapters.neural_network import NeuralNetworkWrapper
 from dragonfly.nn.nn_domains import NNDomain

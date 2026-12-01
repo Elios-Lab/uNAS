@@ -1,8 +1,6 @@
 # Load and evaluate .h5 or .tflite model on the test set
 import os
 import tensorflow as tf
-# import tf_keras as tk
-import numpy as np
 from tqdm import tqdm
 import tensorflow_model_optimization as tfmot
 

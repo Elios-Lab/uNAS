@@ -110,9 +110,6 @@ class Cnn2DArchitecture(Architecture):
         Creates a Keras model for the candidate architecture.
         """
         from tensorflow_model_optimization.python.core.keras.compat import keras
-        # from keras import Model
-        # from keras.layers import Conv2D, DepthwiseConv2D, BatchNormalization, \
-        #     ReLU, Dense, Input, Add, Flatten, MaxPool2D, AvgPool2D, ZeroPadding2D, Dropout
             
         i = keras.layers.Input(shape=input_shape, name="input_layer")
 

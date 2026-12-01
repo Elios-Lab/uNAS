@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from uNAS.architecture import Architecture
 from uNAS.resource_models.graph import OperatorDesc
-from uNAS.resource_models.models import peak_memory_usage, model_size, inference_latency, macs
+from uNAS.resource_models.models import peak_memory_usage, model_size, macs
 from uNAS.resource_models.ops import DWConv2D, Conv2D, Pool, Dense, Conv1D, DWConv1D, Pool1D
 from uNAS.search_space import SearchSpace
 
