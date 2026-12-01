@@ -30,6 +30,20 @@ class EvaluatedPoint:
     resource_features: List[Union[int, float]]
 
 
+# Error and resource values given to a candidate whose evaluation failed (for example, it ran out
+# of GPU memory). They exceed every bound, so the search keeps going and never selects it.
+FAILED = 10 ** 12
+
+
+def evaluate_or_fail(evaluate, point):
+    try:
+        return evaluate(point)
+    except Exception:
+        logging.getLogger("Worker").exception("Candidate evaluation failed; it gets the worst score.")
+        return EvaluatedPoint(point=point, val_error=FAILED, test_error=FAILED,
+                              resource_features=[FAILED, FAILED, FAILED])
+
+
 @ray.remote(num_gpus=0 if debug_mode() else 0.2, num_cpus=1 if debug_mode() else 6)
 class GPUTrainer:
     def __init__(self, search_space, trainer, model_saver=None):
@@ -43,6 +57,9 @@ class GPUTrainer:
                             format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
     def evaluate(self, point):
+        return evaluate_or_fail(self._evaluate, point)
+
+    def _evaluate(self, point):
         log = logging.getLogger("Worker")
 
         data = self.trainer.dataset
@@ -78,6 +95,9 @@ class SerializedGPUTrainer:
                             format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 
     def evaluate(self, point):
+        return evaluate_or_fail(self._evaluate, point)
+
+    def _evaluate(self, point):
         log = logging.getLogger("Worker")
 
         dataset_instance = self.trainer.dataset()
