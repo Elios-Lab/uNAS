@@ -1,4 +1,5 @@
 import tensorflow as tf
+import glob
 import json
 import os
 from uNAS.config import ModelSaverConfig, BoundConfig
@@ -63,6 +64,7 @@ class ModelSaver:
         self.ckpt_path = ckpt_path
 
         self.iteration = 0
+        self.run_id = None  # set by the process that saves, see _run_id
         print("ModelSaver initialized")
 
         self.created_at = time.time()
@@ -104,20 +106,27 @@ class ModelSaver:
             with open(output_file, "wb") as f:
                 f.write(model_bytes)
 
+    def _run_id(self):
+        """Identifies the process that saves. Every Ray worker holds its own copy of the saver, and a
+        resumed search starts a new one, so file names that only count models would collide."""
+        if self.run_id is None:
+            self.run_id = time.strftime("%Y%m%d%H%M%S") + "_" + str(os.getpid())
+        return self.run_id
+
     def _store_model(self, model_obj):
         model = model_obj.pop("model")
-        model_name = "model_" + generate_nth_id(self.iteration) + ".h5"
+        model_name = "model_" + self._run_id() + "_" + generate_nth_id(self.iteration) + ".h5"
         model.save(self.models_path + "/" + model_name)
         model_obj["model_name"] = model_name
         self.stored_models.append(model_obj)
         self.iteration += 1
 
         return len(self.stored_models)
-    
+
 
     def _flush_models(self):
         print("Flushing models")
-        pickle.dump(self.stored_models, open(self.full_path + "/temp_models.pkl", "wb"))
+        pickle.dump(self.stored_models, open(self.full_path + "/temp_models_" + self._run_id() + ".pkl", "wb"))
         
 
     def _check_respect_constraints(self, model_obj):
@@ -196,11 +205,14 @@ class ModelSaver:
 
         print("Saving models")
 
-        if os.path.exists(self.full_path + "/temp_models.pkl"):
-            stored_models = pickle.load(open(self.full_path + "/temp_models.pkl", "rb"))
-        else:
-            print("It was not possible to load the temp_models.pkl file")
+        # One file per saving process (see _run_id), plus the single file older versions wrote
+        temp_files = sorted(glob.glob(self.full_path + "/temp_models*.pkl"))
+        if not temp_files:
+            print("It was not possible to load the temp_models*.pkl files")
             return
+        stored_models = []
+        for temp_file in temp_files:
+            stored_models += pickle.load(open(temp_file, "rb"))
 
 
         if len(stored_models) == 0:
@@ -223,7 +235,8 @@ class ModelSaver:
             writer.writeheader()
             writer.writerows(metadatas)
 
-        os.remove(self.full_path + "/temp_models.pkl")
+        for temp_file in temp_files:
+            os.remove(temp_file)
 
         print(f"Models saved to {self.full_path}")
         return self.stored_models
