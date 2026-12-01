@@ -28,6 +28,12 @@ def is_pareto_efficient(points):
     return is_efficient
 
 
+def legend_handles(ax):
+    # Matplotlib 3.7 renamed legendHandles to legend_handles and 3.9 removed the old name
+    legend = ax.get_legend()
+    return getattr(legend, "legend_handles", None) or legend.legendHandles
+
+
 def get_pareto_front(points):
     eff_mask = is_pareto_efficient(points)
     return [p for p, e in zip(points, eff_mask) if e]
@@ -83,7 +89,7 @@ def plot_pareto_front(points, x_range=(0.0, 1.0), y_range=(0.0, 1e6), title=None
     ax.legend(loc="upper right")
 
     for i, c in enumerate(colors[1:]):
-        ax.legend_.legendHandles[i].set_facecolor(c)
+        legend_handles(ax)[i].set_facecolor(c)
 
     plt.tight_layout()
     if output_file:
@@ -197,7 +203,7 @@ def multiple_pareto_fronts(search_state_files, descriptions, y_key=2, take_n=200
 
     ax.legend()
     for i, c in enumerate(colors):
-        ax.legend_.legendHandles[i].set_facecolor(c)
+        legend_handles(ax)[i].set_facecolor(c)
 
     plt.tight_layout()
     if output_file:
@@ -215,17 +221,12 @@ def process(output_mode, search_state_file):
 
 
 def main():
-    #test
-    #process("csv", "C:\\Dottorato\\GithubRepo\\uNAS\\artifacts\\cnn_test_dummy_dataset_high_boundaries_1892_min\\test_test_dummy_dataset_bo_search_state.pickle")   
-    #process("csv", "C:\\Dottorato\\GithubRepo\\uNAS\\artifacts\\cnn_test_dummy_dataset_low_boundaries_2677_min\\test_test_dummy_dataset_bo_search_state.pickle")
-    process("csv", "C:\\Dottorato\\GithubRepo\\uNAS\\artifacts\\cnn_test_dummy_dataset_SIE_NUOVO\\test_test_dummy_dataset_agingevosearch_state.pickle")
-    
-   # p = argparse.ArgumentParser()
-   # p.add_argument("output_mode", type=str, choices=["csv", "pareto_plot"])
-   # p.add_argument("search_state_file", type=str)
-   # args = p.parse_args()
+    p = argparse.ArgumentParser()
+    p.add_argument("output_mode", type=str, choices=["csv", "pareto_plot"])
+    p.add_argument("search_state_file", type=str)
+    args = p.parse_args()
 
-    #process(args.output_mode, args.search_state_file)
+    process(args.output_mode, args.search_state_file)
 
 
 def polyfit(x, y, degree):
